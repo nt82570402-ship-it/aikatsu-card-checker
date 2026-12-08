@@ -101,6 +101,33 @@ button {
 <script>
 let cards = JSON.parse(localStorage.getItem("simpleAikatsuCards") || "[]");
 
+if (cards.length === 0) {
+  cards = [
+    {
+      id: 160401,
+      name: "アイスブルーフリルキャミソール",
+      number: "16 04-01",
+      image: "https://card.aikatsu.net/cardlist/images/cardlist/cardimg/1604-01.png",
+      owned: false
+    },
+    {
+      id: 160402,
+      name: "アイスブルーフリルパニエ",
+      number: "16 04-02",
+      image: "https://card.aikatsu.net/cardlist/images/cardlist/cardimg/1604-02.png",
+      owned: false
+    },
+    {
+      id: 160403,
+      name: "アイスブルーシューズ",
+      number: "16 04-03",
+      image: "https://card.aikatsu.net/cardlist/images/cardlist/cardimg/1604-03.png",
+      owned: false
+    }
+  ];
+  save();
+}
+
 function save() {
   localStorage.setItem("simpleAikatsuCards", JSON.stringify(cards));
 }
