@@ -87,7 +87,11 @@ button {
 <p id="percent">所持率 0%</p>
 
 <input id="search" placeholder="カード名で検索" oninput="render()">
-
+<select id="wave" onchange="render()">
+  <option value="all">すべての弾</option>
+  <option value="16 04-">2016シリーズ第4弾</option>
+  <option value="16 03-">2016シリーズ第3弾</option>
+</select>
 <div id="cards"></div>
 
 <div id="addArea">
@@ -268,7 +272,12 @@ function removeCard(id) {
 
 function render() {
   const word = document.getElementById("search").value.toLowerCase();
-  const list = cards.filter(c => c.name.toLowerCase().includes(word));
+  const wave = document.getElementById("wave").value;
+
+const list = cards.filter(c =>
+  c.name.toLowerCase().includes(word) &&
+  (wave === "all" || c.number.startsWith(wave))
+);
 
   document.getElementById("cards").innerHTML = list.map(c => `
     <div class="card ${c.owned ? "owned" : ""}">
