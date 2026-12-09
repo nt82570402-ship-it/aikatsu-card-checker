@@ -313,5 +313,71 @@ function escapeAttr(s) {
 
 render();
 </script>
+  
+<section id="all-aikatsu-waves">
+  <h2>アイカツ！カード一覧</h2>
+  <p>シリーズを選んで公式カード一覧を開けます。</p>
+  <select id="aikatsu-wave">
+    <option value="215001">初代 第1弾</option>
+    <option value="215002">初代 第2弾</option>
+    <option value="215003">初代 第3弾</option>
+    <option value="215004">初代 第4弾</option>
+    <option value="215005">初代 第5弾</option>
+    <option value="215006">初代 第6弾</option>
+    <option value="215007">2014シリーズ 第1弾</option>
+    <option value="215008">2014シリーズ 第2弾</option>
+    <option value="215009">2014シリーズ 第3弾</option>
+    <option value="215010">2014シリーズ 第4弾</option>
+    <option value="215011">2014シリーズ 第5弾</option>
+    <option value="215012">2014シリーズ 第6弾</option>
+    <option value="215013">2015シリーズ 第1弾</option>
+    <option value="215014">2015シリーズ 第2弾</option>
+    <option value="215015">2015シリーズ 第3弾</option>
+    <option value="215016">2015シリーズ 第4弾</option>
+    <option value="215017">2015シリーズ 第5弾</option>
+    <option value="215018">2015シリーズ 第6弾</option>
+    <option value="215019">2016シリーズ 第1弾</option>
+    <option value="215020">2016シリーズ 第2弾</option>
+    <option value="215021">2016シリーズ 第3弾</option>
+    <option value="215022">2016シリーズ 第4弾</option>
+  </select>
+  <button id="aikatsu-open-list">公式カード一覧を開く</button>
+</section>
+
+<style>
+#all-aikatsu-waves {
+  margin: 24px 0;
+  padding: 16px;
+  border: 2px solid #f3a4c8;
+  border-radius: 14px;
+  background: #fff7fb;
+  color: #333;
+}
+#all-aikatsu-waves select,
+#all-aikatsu-waves button {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin-top: 12px;
+  border-radius: 8px;
+  font-size: 16px;
+}
+#all-aikatsu-waves button {
+  border: 0;
+  background: #ed82b5;
+  color: white;
+}
+</style>
+
+<script>
+document.getElementById("aikatsu-open-list").addEventListener("click", function () {
+  const id = document.getElementById("aikatsu-wave").value;
+  window.open(
+    "https://card.aikatsu.net/cardlist/?search=true&d_category=" + id,
+    "_blank"
+  );
+});
+</script>
+
 </body>
 </html>
