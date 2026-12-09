@@ -1,1 +1,317 @@
 
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アイカツ！カード所持チェッカー</title>
+<style>
+body {
+  font-family: sans-serif;
+  background: #fff4f8;
+  color: #55404b;
+  margin: 0;
+  padding: 16px;
+}
+h1 { text-align: center; color: #e77da7; }
+input, button {
+  padding: 11px;
+  border: 1px solid #edb4ca;
+  border-radius: 10px;
+  margin: 4px;
+}
+button {
+  background: #f5a8c5;
+  color: white;
+  border: none;
+  font-weight: bold;
+}
+.progress {
+  background: #f3dce6;
+  border-radius: 20px;
+  overflow: hidden;
+  height: 12px;
+}
+#bar {
+  height: 12px;
+  width: 0;
+  background: #ec82ad;
+}
+#cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 18px;
+}
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 10px;
+  text-align: center;
+  border: 2px solid transparent;
+}
+.card img {
+  width: 100%;
+  aspect-ratio: 3/4;
+  object-fit: contain;
+  background: #eee;
+}
+.card:not(.owned) img {
+  filter: grayscale(1);
+  opacity: .55;
+}
+.card.owned {
+  border-color: #ed83ae;
+  background: #fff0f6;
+}
+.card.owned img {
+  filter: none;
+  opacity: 1;
+}
+.card button { width: 90%; }
+#addArea {
+  background: white;
+  padding: 12px;
+  border-radius: 12px;
+  margin-top: 18px;
+}
+#addArea input { width: 90%; box-sizing: border-box; }
+</style>
+</head>
+<body>
+
+<h1>♡ アイカツ！カード所持チェッカー ♡</h1>
+
+<p id="count">所持カード：0 / 0</p>
+<div class="progress"><div id="bar"></div></div>
+<p id="percent">所持率 0%</p>
+
+<input id="search" placeholder="カード名で検索" oninput="render()">
+<select id="wave" onchange="render()">
+  <option value="all">すべての弾</option>
+  <option value="16 04-">2016シリーズ第4弾</option>
+  <option value="16 03-">2016シリーズ第3弾</option>
+</select>
+<div id="cards"></div>
+
+<div id="addArea">
+<h3>＋ カードを追加</h3>
+<input id="name" placeholder="カード名">
+<input id="number" placeholder="カード番号（任意）">
+<input id="image" placeholder="画像URL（任意）">
+<button onclick="addCard()">追加する</button>
+</div>
+
+<script>
+let cards = JSON.parse(localStorage.getItem("simpleAikatsuCards") || "[]");
+
+if (cards.length === 0) {
+  cards = [
+    {
+      id: 160401,
+      name: "アイスブルーフリルキャミソール",
+      number: "16 04-01",
+      image: "https://card.aikatsu.net/cardlist/images/cardlist/cardimg/1604-01.png",
+      owned: false
+    },
+    {
+      id: 160402,
+      name: "アイスブルーフリルパニエ",
+      number: "16 04-02",
+      image: "https://card.aikatsu.net/cardlist/images/cardlist/cardimg/1604-02.png",
+      owned: false
+    },
+    {
+      id: 160403,
+      name: "アイスブルーシューズ",
+      number: "16 04-03",
+      image: "https://card.aikatsu.net/cardlist/images/cardlist/cardimg/1604-03.png",
+      owned: false
+    }
+  ];
+  save();
+}
+
+const extraCards = [
+["04","フェアリーテイルブラウス"],
+["05","フェアリーテイルスカート"],
+["06","フェアリーテイルブーツ"],
+["07","ガールズマジックキャミソール"],
+["08","ガールズマジックプリーツ"],
+["09","ガールズマジックブーツ"],
+["10","スターライト学園制服"],
+["11","スターライト学園ブーツ"],
+["12","ラッキーパイロットジャケット"],
+["13","ラッキーパイロットスカート"],
+["14","ラッキーパイロットブーツ"],
+["15","ホーリーゴートボレロ"],
+["16","ホーリーゴートスカート"],
+["17","ホーリーゴートブーツ"],
+["18","スイートデビルトップス"],
+["19","スイートデビルスカート"],
+["20","スイートデビルブーツ"],
+["21","スターダムラビットジャケット"],
+["22","スターダムラビットスカート"],
+["23","スターダムラビットブーティ"],
+["24","グリッターローズコルセット"],
+["25","グリッターローズスカート"],
+["26","グリッターローズサンダル"],
+["27","アースブレイショントップス"],
+["28","アースブレイションショーパン"],
+["29","アースブレイショングラディエーター"],
+["30","ムーンカクタスワンショルダー"],
+["31","ムーンカクタススカート"],
+["32","ムーンカクタスサンダル"],
+["33","エレガントアメジストトップス"],
+["34","エレガントアメジストスカート"],
+["35","エレガントアメジストサンダル"],
+["36","ピンキーファンキーベスト"],
+["37","ピンキーファンキースカート"],
+["38","ピンキーファンキーブーツ"],
+["39","バラエティータイルトップス"],
+["40","バラエティータイルスカート"],
+["41","バラエティータイルブーツ"],
+["42","サニーホリデートップス"],
+["43","サニーホリデースカート"],
+["44","サニーホリデーブーサン"],
+["45","デビルキャットカチューシャ"],
+["46","バラエティーピエロハット"]
+];
+
+extraCards.forEach(([no, name]) => {
+  const number = "16 04-" + no;
+  if (!cards.some(c => c.number === number)) {
+    cards.push({
+      id: 160400 + Number(no),
+      name,
+      number,
+      image: `https://card.aikatsu.net/cardlist/images/cardlist/cardimg/1604-${no}.png`,
+      owned: false
+    });
+  }
+});
+save();
+
+const cpCards = [
+["01","ハイピンクパレードコルセット"],
+["02","ハイピンクパレードスカート"],
+["03","ハイピンクパレードシューズ"],
+["04","ピンクパレードベスト"],
+["05","ピンクパレードスカート"],
+["06","ピンクパレードショートブーツ"],
+["07","ハイブルーパレードコルセット"],
+["08","ハイブルーパレードスカート"],
+["09","ハイブルーパレードシューズ"],
+["10","ブルーパレードトップス"],
+["11","ブルーパレードスカート"],
+["12","ブルーパレードブーツ"],
+["13","ハイパープルパレードコルセット"],
+["14","ハイパープルパレードスカート"],
+["15","ハイパープルパレードシューズ"],
+["16","イエローパレードショートベスト"],
+["17","イエローパレードスカート"],
+["18","イエローパレードスニーカー"]
+];
+
+cpCards.forEach(([no, name], i) => {
+  const number = "16 04-CP" + no;
+  if (!cards.some(c => c.number === number)) {
+    cards.push({
+      id: 160500 + i + 1,
+      name,
+      number,
+      image: `https://card.aikatsu.net/cardlist/images/cardlist/cardimg/1604-CP${no}.png`,
+      owned: false
+    });
+  }
+});
+save();
+
+function save() {
+  localStorage.setItem("simpleAikatsuCards", JSON.stringify(cards));
+}
+
+function addCard() {
+  const name = document.getElementById("name").value.trim();
+  const number = document.getElementById("number").value.trim();
+  const image = document.getElementById("image").value.trim();
+
+  if (!name) {
+    alert("カード名を入力してね！");
+    return;
+  }
+
+  cards.push({
+    id: Date.now(),
+    name,
+    number,
+    image,
+    owned: false
+  });
+
+  save();
+  document.getElementById("name").value = "";
+  document.getElementById("number").value = "";
+  document.getElementById("image").value = "";
+  render();
+}
+
+function toggle(id) {
+  const card = cards.find(c => c.id === id);
+  card.owned = !card.owned;
+  save();
+  render();
+}
+
+function removeCard(id) {
+  if (!confirm("このカードを削除する？")) return;
+  cards = cards.filter(c => c.id !== id);
+  save();
+  render();
+}
+
+function render() {
+  const word = document.getElementById("search").value.toLowerCase();
+  const wave = document.getElementById("wave").value;
+
+const list = cards.filter(c =>
+  c.name.toLowerCase().includes(word) &&
+  (wave === "all" || c.number.startsWith(wave))
+);
+
+  document.getElementById("cards").innerHTML = list.map(c => `
+    <div class="card ${c.owned ? "owned" : ""}">
+      ${c.image ? `<img src="${escapeAttr(c.image)}" alt="">` : ""}
+      <p>${escapeHtml(c.name)}</p>
+      <small>${escapeHtml(c.number || "")}</small>
+      <button onclick="toggle(${c.id})">
+        ${c.owned ? "所持済み ✓" : "未所持"}
+      </button>
+      <button onclick="removeCard(${c.id})">削除</button>
+    </div>
+  `).join("");
+
+  const owned = cards.filter(c => c.owned).length;
+  const percent = cards.length ? Math.round(owned / cards.length * 100) : 0;
+
+  document.getElementById("count").textContent =
+    `所持カード：${owned} / ${cards.length}`;
+  document.getElementById("percent").textContent =
+    `所持率 ${percent}%`;
+  document.getElementById("bar").style.width = percent + "%";
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  })[c]);
+}
+function escapeAttr(s) {
+  return escapeHtml(s);
+}
+
+render();
+</script>
+</body>
+</html>
